@@ -25,21 +25,54 @@ new class extends Component
         return auth()->user()->enrolledCourses()->whereKey($this->course->id)->exists();
     }
 
+    #[Computed]
+    public function completedIds(): array
+    {
+        return auth()->user()->completedLessons()->pluck('lessons.id')->all();
+    }
+
+    #[Computed]
+    public function progress(): int
+    {
+        $total = $this->lessons->count();
+
+        if ($total === 0) {
+            return 0;
+        }
+
+        $done = $this->lessons->whereIn('id', $this->completedIds)->count();
+
+        return (int) round($done / $total * 100);
+    }
+
     public function enroll()
     {
         auth()->user()->enrolledCourses()->syncWithoutDetaching([$this->course->id]);
+    }
+
+    public function toggleLesson(int $lessonId)
+    {
+        abort_unless($this->isEnrolled, 403);
+        abort_unless($this->lessons->contains('id', $lessonId), 404);
+
+        auth()->user()->completedLessons()->toggle($lessonId);
     }
 };
 ?>
 
 <div class="mx-auto max-w-3xl p-6">
-    <a href="{{ route('courses.index') }}" class="text-sm underline"><- All courses</a>
+    <a href="{{ route('courses.index') }}" class="text-sm underline">← All courses</a>
 
     <h1 class="mt-4 text-2xl font-bold">{{ $course->title }}</h1>
     <p class="mb-4">{{ $course->description }}</p>
 
     @if ($this->isEnrolled)
-        <p class="mb-6 font-semibold">You are enrolled in this course.</p>
+        <div class="mb-6">
+            <p class="mb-1 text-sm">{{ $this->progress }}% complete</p>
+            <div class="h-2 w-full rounded bg-gray-200">
+                <div class="h-2 rounded bg-black" style="width: {{ $this->progress }}%"></div>
+            </div>
+        </div>
     @else
         <button wire:click="enroll" class="mb-6 rounded bg-black px-4 py-2 text-white">
             Enroll
@@ -49,8 +82,14 @@ new class extends Component
     <h2 class="mb-2 text-xl font-semibold">Lessons</h2>
 
     @foreach ($this->lessons as $lesson)
-        <div wire:key="lesson-{{ $lesson->id }}" class="mb-2 rounded border p-3">
-            {{ $lesson->position }}. {{ $lesson->title }}
+        <div wire:key="lesson-{{ $lesson->id }}" class="mb-2 flex items-center justify-between rounded border p-3">
+            <span>{{ $lesson->position }}. {{ $lesson->title }}</span>
+
+            @if ($this->isEnrolled)
+                <button wire:click="toggleLesson({{ $lesson->id }})" class="text-sm underline">
+                    {{ in_array($lesson->id, $this->completedIds) ? '✓ Completed' : 'Mark complete' }}
+                </button>
+            @endif
         </div>
     @endforeach
 </div>
