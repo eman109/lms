@@ -104,9 +104,15 @@ new class extends Component
             <span>{{ $lesson->position }}. {{ $lesson->title }}</span>
 
             @if ($this->isEnrolled)
-                <button wire:click="toggleLesson({{ $lesson->id }})" class="text-sm underline">
-                    {{ in_array($lesson->id, $this->completedIds) ? '✓ Completed' : 'Mark complete' }}
-                </button>
+                <div>
+                    @if ($lesson->video_url)
+                        <a href="{{ $lesson->video_url }}" target="_blank" rel="noopener" class="mr-3 text-sm underline">Watch</a>
+                    @endif
+
+                    <button wire:click="toggleLesson({{ $lesson->id }})" class="text-sm underline">
+                        {{ in_array($lesson->id, $this->completedIds) ? '✓ Completed' : 'Mark complete' }}
+                    </button>
+                </div>
             @endif
         </div>
     @endforeach

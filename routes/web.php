@@ -9,6 +9,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('courses', 'courses.catalog')->name('courses.index');
     Route::livewire('courses/{course}', 'courses.show')->name('courses.show');
     Route::livewire('instructor/courses', 'instructor.courses')->name('instructor.courses');
+    Route::livewire('instructor/courses/{course}/lessons', 'instructor.lessons')->name('instructor.lessons');
 });
 
 require __DIR__.'/settings.php';

@@ -67,9 +67,13 @@ new class extends Component
                 <p class="font-semibold">{{ $course->title }}</p>
                 <small>{{ $course->lessons_count }} lessons · {{ $course->published ? 'Published' : 'Draft' }}</small>
             </div>
-            <button wire:click="togglePublish({{ $course->id }})" class="text-sm underline">
-                {{ $course->published ? 'Unpublish' : 'Publish' }}
-            </button>
+            <div>
+                <a href="{{ route('instructor.lessons', $course) }}" class="mr-3 text-sm underline">Manage lessons</a>
+
+                <button wire:click="togglePublish({{ $course->id }})" class="text-sm underline">
+                    {{ $course->published ? 'Unpublish' : 'Publish' }}
+                </button>
+            </div>
         </div>
     @empty
         <p>You haven't created any courses yet.</p>
