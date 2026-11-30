@@ -10,6 +10,11 @@ new class extends Component
 
     public function mount(Course $course)
     {
+        abort_unless(
+            $course->published || auth()->user()->can('update', $course),
+            404
+        );
+
         $this->course = $course;
     }
 
@@ -50,6 +55,16 @@ new class extends Component
         auth()->user()->enrolledCourses()->syncWithoutDetaching([$this->course->id]);
     }
 
+    public function unenroll()
+    {
+        $user = auth()->user();
+
+        $user->enrolledCourses()->detach($this->course->id);
+        $user->completedLessons()->detach($this->course->lessons()->pluck('id'));
+    }
+
+
+
     public function toggleLesson(int $lessonId)
     {
         abort_unless($this->isEnrolled, 403);
@@ -72,6 +87,9 @@ new class extends Component
             <div class="h-2 w-full rounded bg-gray-200">
                 <div class="h-2 rounded bg-black" style="width: {{ $this->progress }}%"></div>
             </div>
+            <button wire:click="unenroll" wire:confirm="Unenroll from this course?" class="mt-3 text-sm underline">
+                Unenroll
+            </button>
         </div>
     @else
         <button wire:click="enroll" class="mb-6 rounded bg-black px-4 py-2 text-white">
