@@ -110,7 +110,7 @@ new class extends Component
                     @endif
 
                     <button wire:click="toggleLesson({{ $lesson->id }})" class="text-sm underline">
-                        {{ in_array($lesson->id, $this->completedIds) ? '✓ Completed' : 'Mark complete' }}
+                        {{ in_array($lesson->id, $this->completedIds) ? '✔️ Completed' : 'Mark complete' }}
                     </button>
                 </div>
             @endif
