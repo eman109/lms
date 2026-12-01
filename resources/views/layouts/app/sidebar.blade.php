@@ -12,23 +12,25 @@
 
             <flux:sidebar.nav>
                 <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                    <flux:sidebar.item icon="book-open" :href="route('courses.index')" :current="request()->routeIs('courses.*')" wire:navigate>
+                        {{ __('Courses') }}
                     </flux:sidebar.item>
+
+                    @if (in_array(auth()->user()->role, ['instructor', 'admin']))
+                        <flux:sidebar.item icon="academic-cap" :href="route('instructor.courses')" :current="request()->routeIs('instructor.*')" wire:navigate>
+                            {{ __('My courses') }}
+                        </flux:sidebar.item>
+                    @endif
+
+                    @if (auth()->user()->role === 'admin')
+                        <flux:sidebar.item icon="users" :href="route('admin.users')" :current="request()->routeIs('admin.*')" wire:navigate>
+                            {{ __('Users') }}
+                        </flux:sidebar.item>
+                    @endif
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 
             <flux:spacer />
-
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
-                </flux:sidebar.item>
-            </flux:sidebar.nav>
 
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
         </flux:sidebar>
