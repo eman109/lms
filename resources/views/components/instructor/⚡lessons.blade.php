@@ -49,32 +49,92 @@ new class extends Component
 
         $this->course->lessons()->findOrFail($lessonId)->delete();
     }
+
+    public ?int $editingId = null;
+
+    public string $editTitle = '';
+
+    public string $editVideoUrl = '';
+
+    public function edit(int $lessonId)
+    {
+        Gate::authorize('update', $this->course);
+
+        $lesson = $this->course->lessons()->findOrFail($lessonId);
+
+        $this->editingId = $lesson->id;
+        $this->editTitle = $lesson->title;
+        $this->editVideoUrl = $lesson->video_url ?? '';
+        $this->resetValidation();
+    }
+
+    public function update()
+    {
+        Gate::authorize('update', $this->course);
+
+        $this->validate([
+            'editTitle' => 'required|string|max:255',
+            'editVideoUrl' => 'nullable|url|max:500',
+        ], [], ['editTitle' => 'lesson title', 'editVideoUrl' => 'video link']);
+
+        $this->course->lessons()->findOrFail($this->editingId)->update([
+            'title' => $this->editTitle,
+            'video_url' => $this->editVideoUrl ?: null,
+        ]);
+
+        $this->cancelEdit();
+    }
+
+    public function cancelEdit()
+    {
+        $this->reset('editingId', 'editTitle', 'editVideoUrl');
+        $this->resetValidation();
+    }
 };
 ?>
 
-<div class="mx-auto max-w-3xl p-6">
-    <a href="{{ route('instructor.courses') }}" class="text-sm underline">← My courses</a>
+<div class="mc-page">
+    <a href="{{ route('instructor.courses') }}" class="mc-back">← My courses</a>
 
-    <h1 class="mt-4 mb-4 text-2xl font-bold">{{ $course->title }}: lessons</h1>
+    <h1 class="mc-title mt-4 mb-6">{{ $course->title }}: lessons</h1>
 
-    <form wire:submit="save" class="mb-8 rounded border p-4">
-        <input type="text" wire:model="title" placeholder="Lesson title" class="mb-1 w-full rounded border px-3 py-2">
+    <form wire:submit="save" class="mc-card mb-8 p-4">
+        <input type="text" wire:model="title" placeholder="Lesson title" class="mc-input mb-1 w-full">
         @error('title') <p class="mb-2 text-sm text-red-600">{{ $message }}</p> @enderror
 
-        <input type="text" wire:model="video_url" placeholder="Video link (optional)" class="mb-1 w-full rounded border px-3 py-2">
+        <input type="text" wire:model="video_url" placeholder="Video link (optional)" class="mc-input mt-2 mb-1 w-full">
         @error('video_url') <p class="mb-2 text-sm text-red-600">{{ $message }}</p> @enderror
 
-        <button type="submit" class="mt-2 rounded bg-black px-4 py-2 text-white">Add lesson</button>
+        <button type="submit" class="mc-btn mt-2">Add lesson</button>
     </form>
 
     @forelse ($this->lessons as $lesson)
-        <div wire:key="lesson-{{ $lesson->id }}" class="mb-2 flex items-center justify-between rounded border p-3">
-            <span>{{ $lesson->position }}. {{ $lesson->title }}</span>
-            <button wire:click="delete({{ $lesson->id }})" wire:confirm="Delete this lesson?" class="text-sm underline">
-                Delete
-            </button>
+        @if ($editingId === $lesson->id)
+            <form wire:key="edit-lesson-{{ $lesson->id }}" wire:submit="update" class="mc-card mb-2 border-forest p-4">
+                <input type="text" wire:model="editTitle" placeholder="Lesson title" aria-label="Lesson title" class="mc-input mb-1 w-full">
+                @error('editTitle') <p class="mb-2 text-sm text-red-600">{{ $message }}</p> @enderror
+
+                <input type="text" wire:model="editVideoUrl" placeholder="Video link (optional)" aria-label="Video link" class="mc-input mt-2 mb-1 w-full">
+                @error('editVideoUrl') <p class="mb-2 text-sm text-red-600">{{ $message }}</p> @enderror
+
+                <div class="mt-2 flex items-center gap-4">
+                    <button type="submit" class="mc-btn">Save</button>
+                    <button type="button" wire:click="cancelEdit" class="mc-link-quiet text-sm">Cancel</button>
+                </div>
+            </form>
+            @continue
+        @endif
+
+        <div wire:key="lesson-{{ $lesson->id }}" class="mc-card mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+            <span class="min-w-48 flex-1"><span class="mr-1 text-muted tabular-nums">{{ $lesson->position }}.</span> {{ $lesson->title }}</span>
+            <div class="flex items-center gap-4 text-sm">
+                <button wire:click="edit({{ $lesson->id }})" class="mc-link">Edit</button>
+                <button wire:click="delete({{ $lesson->id }})" wire:confirm="Delete this lesson?" class="mc-link-quiet">
+                    Delete
+                </button>
+            </div>
         </div>
     @empty
-        <p>No lessons yet.</p>
+        <p class="mc-meta">No lessons yet.</p>
     @endforelse
 </div>

@@ -75,42 +75,42 @@ new class extends Component
 };
 ?>
 
-<div class="mx-auto max-w-3xl p-6">
-    <a href="{{ route('courses.index') }}" class="text-sm underline">← All courses</a>
+<div class="mc-page">
+    <a href="{{ route('courses.index') }}" class="mc-back">← All courses</a>
 
-    <h1 class="mt-4 text-2xl font-bold">{{ $course->title }}</h1>
-    <p class="mb-4">{{ $course->description }}</p>
+    <h1 class="mc-title mt-4">{{ $course->title }}</h1>
+    <p class="mt-4 mb-6 text-muted">{{ $course->description }}</p>
 
     @if ($this->isEnrolled)
-        <div class="mb-6">
-            <p class="mb-1 text-sm">{{ $this->progress }}% complete</p>
-            <div class="h-2 w-full rounded bg-gray-200">
-                <div class="h-2 rounded bg-black" style="width: {{ $this->progress }}%"></div>
+        <div class="mc-card mb-8 p-4">
+            <p class="mb-2 text-sm font-medium">{{ $this->progress }}% complete</p>
+            <div class="mc-track">
+                <div class="mc-bar" style="width: {{ $this->progress }}%"></div>
             </div>
-            <button wire:click="unenroll" wire:confirm="Unenroll from this course?" class="mt-3 text-sm underline">
+            <button wire:click="unenroll" wire:confirm="Unenroll from this course?" class="mc-link-quiet mt-3 text-sm">
                 Unenroll
             </button>
         </div>
     @else
-        <button wire:click="enroll" class="mb-6 rounded bg-black px-4 py-2 text-white">
+        <button wire:click="enroll" class="mc-btn mb-8">
             Enroll
         </button>
     @endif
 
-    <h2 class="mb-2 text-xl font-semibold">Lessons</h2>
+    <h2 class="mc-subtitle mb-3">Lessons</h2>
 
     @foreach ($this->lessons as $lesson)
-        <div wire:key="lesson-{{ $lesson->id }}" class="mb-2 flex items-center justify-between rounded border p-3">
-            <span>{{ $lesson->position }}. {{ $lesson->title }}</span>
+        <div wire:key="lesson-{{ $lesson->id }}" class="mc-card mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+            <span class="min-w-48 flex-1"><span class="mr-1 text-muted tabular-nums">{{ $lesson->position }}.</span> {{ $lesson->title }}</span>
 
             @if ($this->isEnrolled)
-                <div>
+                <div class="flex shrink-0 items-center gap-4 text-sm">
                     @if ($lesson->video_url)
-                        <a href="{{ $lesson->video_url }}" target="_blank" rel="noopener" class="mr-3 text-sm underline">Watch</a>
+                        <a href="{{ $lesson->video_url }}" target="_blank" rel="noopener" class="mc-link">Watch</a>
                     @endif
 
-                    <button wire:click="toggleLesson({{ $lesson->id }})" class="text-sm underline">
-                        {{ in_array($lesson->id, $this->completedIds) ? '✔️ Completed' : 'Mark complete' }}
+                    <button wire:click="toggleLesson({{ $lesson->id }})" @class(['cursor-pointer', 'font-medium text-forest' => in_array($lesson->id, $this->completedIds), 'mc-link' => ! in_array($lesson->id, $this->completedIds)])>
+                        {{ in_array($lesson->id, $this->completedIds) ? '✓ Completed' : 'Mark complete' }}
                     </button>
                 </div>
             @endif

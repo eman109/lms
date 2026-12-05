@@ -30,20 +30,20 @@ new class extends Component
 };
 ?>
 
-<div class="mx-auto max-w-3xl p-6">
-    <h1 class="mb-4 text-2xl font-bold">Users</h1>
+<div class="mc-page">
+    <h1 class="mc-title mb-6">Users</h1>
 
     @foreach ($this->users as $user)
-        <div wire:key="user-{{ $user->id }}" class="mb-2 flex items-center justify-between rounded border p-3">
+        <div wire:key="user-{{ $user->id }}" class="mc-card mb-2 flex items-center justify-between gap-4 px-4 py-3">
             <div>
                 <p class="font-semibold">{{ $user->name }}</p>
-                <small>{{ $user->email }}</small>
+                <small class="text-muted">{{ $user->email }}</small>
             </div>
 
             <select
                 wire:change="changeRole({{ $user->id }}, $event.target.value)"
                 @disabled($user->id === auth()->id())
-                class="rounded border px-2 py-1"
+                class="mc-input py-1 text-sm enabled:cursor-pointer disabled:opacity-60"
             >
                 @foreach (['student', 'instructor', 'admin'] as $role)
                     <option value="{{ $role }}" @selected($user->role === $role)>{{ ucfirst($role) }}</option>

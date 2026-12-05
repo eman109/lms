@@ -22,24 +22,26 @@ new class extends Component
 
 ?>
 
-<div class="mx-auto max-w-3xl p-6">
+<div class="mc-page">
+    <h1 class="mc-title mb-6">Courses</h1>
+
     <input
         type="text"
         wire:model.live.debounce.300ms="search"
         placeholder="Search courses..."
-        class="mb-6 w-full rounded border px-3 py-2"
+        class="mc-input mb-6 w-full"
     >
 
 
     @forelse ($this->courses as $course)
-        <div wire:key="course-{{ $course->id }}" class="mb-4 rounded border p-4">
-            <h3 class="text-lg font-semibold">
-                <a href="{{route('courses.show', $course)}}" class="underline">{{$course->title}}</a>
+        <div wire:key="course-{{ $course->id }}" class="mc-card mb-3 border-l-[3px] border-l-forest p-4">
+            <h3 class="font-serif text-lg font-semibold">
+                <a href="{{route('courses.show', $course)}}" class="text-ink underline-offset-4 hover:text-forest hover:underline">{{$course->title}}</a>
             </h3>
-            <p>{{ $course->description }}</p>
-            <small>{{ $course->lessons_count }} lessons</small>
+            <p class="mt-1 text-sm text-muted">{{ $course->description }}</p>
+            <small class="mt-2 block text-xs text-muted">{{ $course->lessons_count }} lessons</small>
         </div>
     @empty
-        <p>No courses found.</p>
+        <p class="mc-meta">No courses found.</p>
     @endforelse
 </div>

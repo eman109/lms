@@ -11,28 +11,69 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
+    --color-zinc-50: #f8f7f3;
+    --color-zinc-100: #f0eee8;
+    --color-zinc-200: #e2dfd7;
+    --color-zinc-300: #cbc8bf;
+    --color-zinc-400: #a19e96;
+    --color-zinc-500: #75736d;
+    --color-zinc-600: #55534e;
+    --color-zinc-700: #3d3c38;
+    --color-zinc-800: #272725;
+    --color-zinc-900: #1b1c1a;
+    --color-zinc-950: #111211;
+
+    --color-accent: var(--mc-forest);
+    --color-accent-content: var(--mc-forest);
+    --color-accent-foreground: var(--mc-on-forest);
+}
+
+:root {
+    --mc-canvas: #f6f4ee;
+    --mc-sunken: #eeebe3;
+    --mc-surface: #fffefb;
+    --mc-line: #dedad0;
+    --mc-ink: #1f2421;
+    --mc-muted: #696d68;
+    --mc-forest: #24573f;
+    --mc-forest-strong: #1a4231;
+    --mc-forest-soft: #e2ebe4;
+    --mc-on-forest: #ffffff;
+}
+
+.dark {
+    --mc-canvas: #171a18;
+    --mc-sunken: #131614;
+    --mc-surface: #1e2220;
+    --mc-line: #303632;
+    --mc-ink: #e7eae6;
+    --mc-muted: #9ba29d;
+    --mc-forest: #8dbf9f;
+    --mc-forest-strong: #a8d2b7;
+    --mc-forest-soft: #22312a;
+    --mc-on-forest: #10241a;
+}
+
+@theme inline {
+    --color-canvas: var(--mc-canvas);
+    --color-sunken: var(--mc-sunken);
+    --color-surface: var(--mc-surface);
+    --color-line: var(--mc-line);
+    --color-ink: var(--mc-ink);
+    --color-muted: var(--mc-muted);
+    --color-forest: var(--mc-forest);
+    --color-forest-strong: var(--mc-forest-strong);
+    --color-forest-soft: var(--mc-forest-soft);
+    --color-on-forest: var(--mc-on-forest);
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: var(--mc-forest);
+        --color-accent-content: var(--mc-forest);
+        --color-accent-foreground: var(--mc-on-forest);
     }
 }
 
@@ -43,7 +84,11 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--mc-line, currentColor);
+    }
+
+    body {
+        color: var(--mc-ink);
     }
 }
 
@@ -59,6 +104,74 @@ input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+@layer components {
+    .mc-page {
+        @apply mx-auto w-full max-w-3xl px-6 py-8;
+    }
+
+    .mc-title {
+        @apply font-serif text-[1.75rem] leading-tight font-semibold text-ink;
+    }
+
+    .mc-title::after {
+        content: '';
+        display: block;
+        width: 2.25rem;
+        height: 3px;
+        margin-top: 0.6rem;
+        border-radius: 2px;
+        background: var(--mc-forest);
+    }
+
+    .mc-subtitle {
+        @apply font-serif text-xl font-semibold text-ink;
+    }
+
+    .mc-back {
+        @apply text-sm text-muted underline-offset-4 hover:text-forest hover:underline;
+    }
+
+    .mc-card {
+        @apply rounded-md border border-line bg-surface;
+    }
+
+    .mc-input {
+        @apply rounded-md border border-line bg-surface px-3 py-2 text-ink placeholder:text-muted;
+    }
+
+    .mc-input:focus {
+        @apply border-forest outline-2 outline-offset-0 outline-forest/25;
+    }
+
+    .mc-btn {
+        @apply inline-flex cursor-pointer items-center rounded-md bg-forest px-4 py-2 text-sm font-medium text-on-forest transition-colors hover:bg-forest-strong;
+    }
+
+    .mc-link {
+        @apply cursor-pointer text-forest underline decoration-forest/40 underline-offset-4 hover:decoration-forest;
+    }
+
+    .mc-link-quiet {
+        @apply cursor-pointer text-muted underline decoration-line underline-offset-4 hover:text-red-700 hover:decoration-red-700 dark:hover:text-red-400;
+    }
+
+    .mc-meta {
+        @apply text-sm text-muted;
+    }
+
+    .mc-track {
+        @apply h-2 w-full overflow-hidden rounded-sm bg-sunken;
+    }
+
+    .mc-bar {
+        @apply h-2 rounded-sm bg-forest transition-[width] duration-300;
+    }
+
+    .mc-tag {
+        @apply inline-block rounded-sm px-1.5 py-px text-xs font-medium;
+    }
 }
 
 /* \[:where(&)\]:size-4 {
