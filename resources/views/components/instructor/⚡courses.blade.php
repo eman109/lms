@@ -86,6 +86,14 @@ new class extends Component
         $this->reset('editingId', 'editTitle', 'editDescription');
         $this->resetValidation();
     }
+
+    public function delete(int $courseId)
+    {
+        $course = Course::findOrFail($courseId);
+        Gate::authorize('update', $course);
+
+        $course->delete();
+    }
 };
 ?>
 
@@ -129,8 +137,12 @@ new class extends Component
 
                 <button wire:click="edit({{ $course->id }})" class="mc-link mr-4 text-sm">Edit</button>
 
-                <button wire:click="togglePublish({{ $course->id }})" class="mc-link text-sm">
+                <button wire:click="togglePublish({{ $course->id }})" class="mc-link mr-4 text-sm">
                     {{ $course->published ? 'Unpublish' : 'Publish' }}
+                </button>
+
+                <button wire:click="delete({{ $course->id }})" wire:confirm="Delete this course? Its lessons and students' progress will be deleted too." class="mc-link-quiet text-sm">
+                    Delete
                 </button>
             </div>
         </div>
