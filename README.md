@@ -46,6 +46,8 @@ The password for all of them is `password`.
 | Instructor | instructor@lms.test |
 | Student | student@lms.test |
 
+On the live demo, only the instructor and student accounts are available.
+
 ## Tests
 
 ```bash
