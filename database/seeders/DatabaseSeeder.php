@@ -10,7 +10,12 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->create(['name' => 'Admin', 'email' => 'admin@lms.test', 'role' => 'admin']);
+        User::factory()->create([
+            'name' => 'Admin',
+            'email' => 'admin@lms.test',
+            'role' => 'admin',
+            'password' => env('ADMIN_PASSWORD') ?: 'password',
+        ]);
 
         $instructor = User::factory()->create(['name' => 'Test Instructor', 'email' => 'instructor@lms.test', 'role' => 'instructor']);
 
